@@ -17,7 +17,7 @@ Future<void> showMenuSheet(BuildContext context, {String? section}) {
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0x80101830),
+    barrierColor: Brand.dark ? const Color(0xB3000000) : const Color(0x80101830),
     builder: (_) => _MenuSheet(initialSection: section, outer: context),
   );
 }
@@ -162,7 +162,7 @@ class _MenuSheetState extends State<_MenuSheet> {
                           color: _chip == c ? Colors.white : Brand.ink2,
                         ),
                         backgroundColor: Brand.field,
-                        selectedColor: Brand.ink,
+                        selectedColor: Brand.dark ? Brand.primary : Brand.ink,
                         side: BorderSide.none,
                         shape: const StadiumBorder(),
                       ),

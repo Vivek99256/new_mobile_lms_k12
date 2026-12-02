@@ -94,7 +94,7 @@ class LegacyApi {
     try {
       res = await send().timeout(_timeout);
     } on TimeoutException {
-      throw ApiException('The server took too long to respond. Try again.');
+      throw ApiException(kSlowMessage);
     } catch (e, st) {
       throw transportError(e, st);
     }

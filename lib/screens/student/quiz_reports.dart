@@ -116,10 +116,10 @@ class TestReportListScreen extends StatelessWidget {
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(color: const Color(0xFFE3F5E9), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: Brand.ok0, borderRadius: BorderRadius.circular(14)),
                   child: Column(children: [
-                    Text('${s(at['obtain_marks'])}/${total % 1 == 0 ? total.toInt() : total}', style: const TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.w800, fontSize: 17)),
-                    const Text('Total mark', style: TextStyle(fontSize: 11, color: Color(0xFF16A34A))),
+                    Text('${s(at['obtain_marks'])}/${total % 1 == 0 ? total.toInt() : total}', style: TextStyle(color: Brand.ok, fontWeight: FontWeight.w800, fontSize: 17)),
+                    Text('Total mark', style: TextStyle(fontSize: 11, color: Brand.ok)),
                   ]),
                 ),
               ]),

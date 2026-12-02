@@ -15,6 +15,7 @@ import '../core/session.dart';
 import '../core/updater.dart';
 import '../core/theme_controller.dart';
 import '../screens/screen_registry.dart';
+import 'biometric_help.dart';
 import 'design.dart';
 import 'home_page.dart' show Avatar;
 import 'native_screens.dart';
@@ -666,9 +667,7 @@ class _BiometricSectionState extends State<_BiometricSection> {
     }
 
     if (kind == null) {
-      messenger.showSnackBar(const SnackBar(
-        content: Text("No fingerprint or Face ID is set up on this phone. Add one in the phone's Settings first."),
-      ));
+      showBiometricSetupHelp(context);
       return;
     }
     final pin = await _askMpin(context, action: 'Turn on');

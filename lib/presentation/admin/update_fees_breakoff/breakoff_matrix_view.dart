@@ -216,7 +216,7 @@ class BreakoffHero extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Brand.navy, Brand.navy2], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          gradient: LinearGradient(colors: [Brand.navy, Brand.navy2], begin: Alignment.topLeft, end: Alignment.bottomRight),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [BoxShadow(color: Brand.navy.withValues(alpha: 0.2), blurRadius: 16, offset: const Offset(0, 8))],
         ),
@@ -255,7 +255,7 @@ class BreakoffHero extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(color: on ? Colors.white : Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle),
         child: on && step > n
-            ? const Icon(Icons.check_rounded, size: 14, color: Brand.navy)
+            ? Icon(Icons.check_rounded, size: 14, color: Brand.navy)
             : Text('$n', style: TextStyle(color: on ? Brand.navy : Colors.white70, fontWeight: FontWeight.w800, fontSize: 12)),
       ),
       const SizedBox(width: 6),

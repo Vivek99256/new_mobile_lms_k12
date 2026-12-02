@@ -9,6 +9,7 @@ import 'dashboard/dashboard_screen.dart';
 import 'sdui/page_renderer.dart';
 import 'theme.dart';
 import 'app_loader.dart';
+import 'connection_notice.dart';
 
 PageService? _service(BuildContext context) {
   final auth = context.read<AuthController>();
@@ -55,7 +56,11 @@ class _Failure extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context) => isConnectionMessage(message)
+      ? ConnectionNotice(message: message, onRetry: onRetry)
+      : _plain();
+
+  Widget _plain() => Center(
     child: Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
@@ -770,10 +775,7 @@ class _RowCard extends StatelessWidget {
                       width: 118,
                       child: Text(
                         humanize(e.key),
-                        style: TextStyle(
-                          color: Brand.muted,
-                          fontSize: 12.5,
-                        ),
+                        style: TextStyle(color: Brand.muted, fontSize: 12.5),
                       ),
                     ),
                     Expanded(
@@ -835,10 +837,7 @@ class _RowCard extends StatelessWidget {
                       width: 130,
                       child: Text(
                         humanize(e.key),
-                        style: TextStyle(
-                          color: Brand.muted,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: Brand.muted, fontSize: 13),
                       ),
                     ),
                     Expanded(

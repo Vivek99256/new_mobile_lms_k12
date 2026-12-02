@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -10,6 +11,7 @@ import '../core/menu_controller.dart';
 import '../core/native_target.dart';
 import '../screens/kit/kit.dart' show rows, s;
 import '../screens/screen_registry.dart';
+import 'connection_notice.dart';
 import 'design.dart';
 import 'native_screens.dart';
 import 'profile_page.dart';
@@ -76,14 +78,16 @@ class _HomePageState extends State<HomePage> {
   /// Students see what they owe (the old `pending_fees` call).
   Future<void> _loadFees() async {
     final session = context.read<AuthController>().session;
-    if (session == null || roleOf(session.userProfileName) != HomeRole.student) {
+    if (session == null ||
+        roleOf(session.userProfileName) != HomeRole.student) {
       return;
     }
     try {
       final res = await LegacyApi(session).get('/pending_fees');
       // `status` says the amounts were found; `api_status` only says whether online payment is on
       // (the server sends status 1 with api_status 0), so keying off it hid real dues.
-      if (('${res['status']}' == '1' || '${res['api_status']}' == '1') && mounted) {
+      if (('${res['status']}' == '1' || '${res['api_status']}' == '1') &&
+          mounted) {
         setState(
           () => _fees = (
             previous: num.tryParse('${res['previous_fees'] ?? 0}') ?? 0,
@@ -108,10 +112,11 @@ class _HomePageState extends State<HomePage> {
     final role = roleOf(session.userProfileName);
     final top = MediaQuery.paddingOf(context).top;
 
-    final quick = [
+    final available = [
       for (final e in menu.index)
         if (hasScreen(context, e.item)) e.item,
-    ].take(7).toList();
+    ];
+    final quick = orderQuickActions(available, menu.quickKeys).take(7).toList();
 
     final owes = _fees != null && (_fees!.previous > 0 || _fees!.current > 0);
     final dashTitle = switch (role) {
@@ -603,9 +608,7 @@ class ModuleRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 64),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            border: last
-                ? null
-                : Border(bottom: BorderSide(color: Brand.line)),
+            border: last ? null : Border(bottom: BorderSide(color: Brand.line)),
           ),
           child: Row(
             children: [
@@ -634,7 +637,14 @@ class _Empty extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => isConnectionMessage(message)
+      ? SizedBox(
+          height: 360,
+          child: ConnectionNotice(message: message, onRetry: onRetry),
+        )
+      : _plain();
+
+  Widget _plain() => Padding(
     padding: const EdgeInsets.only(top: 40),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -651,4 +661,15 @@ class _Empty extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Puts the screens a role's config names first, in that order (see `quick_keys` in the bootstrap), then the rest in menu
+/// order. With no keys the list is returned as it is.
+@visibleForTesting
+List<FeedItem> orderQuickActions(List<FeedItem> items, List<String> keys) {
+  if (keys.isEmpty) return items;
+  final first = <FeedItem>[
+    for (final k in keys) ...items.where((i) => i.screenName == k).take(1),
+  ];
+  return [...first, ...items.where((i) => !first.contains(i))];
 }

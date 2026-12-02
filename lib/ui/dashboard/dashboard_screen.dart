@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/auth_controller.dart';
 import '../../core/dashboard_cache.dart';
 import '../../core/page_service.dart';
+import '../connection_notice.dart';
 import '../native_screens.dart' show displayValue, formatIndian;
 import '../theme.dart';
 
@@ -174,31 +175,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
             else if (data == null)
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.cloud_off_outlined,
-                          size: 40,
-                          color: Brand.muted,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(_error!, textAlign: TextAlign.center),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(140, 44),
+                child: isConnectionMessage(_error)
+                    ? ConnectionNotice(message: _error!, onRetry: _refresh)
+                    : Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.cloud_off_outlined,
+                                size: 40,
+                                color: Brand.muted,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(_error!, textAlign: TextAlign.center),
+                              const SizedBox(height: 16),
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(140, 44),
+                                ),
+                                onPressed: _refresh,
+                                child: const Text('Try again'),
+                              ),
+                            ],
                           ),
-                          onPressed: _refresh,
-                          child: const Text('Try again'),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
+                      ),
               )
             else
               SliverPadding(
@@ -210,23 +213,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEF3DC),
+                          color: Brand.warn0,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.wifi_off_rounded,
                               size: 16,
-                              color: Color(0xFFB45309),
+                              color: Brand.warn,
                             ),
                             const SizedBox(width: 8),
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'Showing your last saved data. Pull down to retry.',
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  color: Color(0xFF92400E),
+                                  color: Brand.warn,
                                 ),
                               ),
                             ),
@@ -248,6 +251,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return switch (_role) {
       DashboardRole.admin => [
         _Kpis(summary: summary, spec: _adminKpis),
+        _Section(
+          'Student attendance · today',
+          child: _AttendanceToday(
+            today: _m(d['attendance_today']),
+            trend: _rows(d['attendance_trend']),
+          ),
+        ),
         _Section(
           'Fees collected · last 7 days',
           child: _TrendBars(rows: _rows(d['fee_collection_trend'])),
@@ -530,10 +540,7 @@ class _Kpis extends StatelessWidget {
                           k.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Brand.muted,
-                          ),
+                          style: TextStyle(fontSize: 12, color: Brand.muted),
                         ),
                       ],
                     ),
@@ -596,6 +603,153 @@ class _Card extends StatelessWidget {
   );
 }
 
+/// Today's student attendance for the whole school: the present rate, who is present / absent / not yet marked, and the
+/// last few days' rate, so an administrator can see at a glance whether every class has marked attendance.
+class _AttendanceToday extends StatelessWidget {
+  const _AttendanceToday({required this.today, required this.trend});
+  final Map<String, dynamic> today;
+  final List<Map<String, dynamic>> trend;
+
+  @override
+  Widget build(BuildContext context) {
+    final present = _n(today['present']).toInt();
+    final absent = _n(today['absent']).toInt();
+    final notMarked = _n(today['not_marked']).toInt();
+    final marked = present + absent;
+    if (marked == 0 && notMarked == 0)
+      return const _Empty('No attendance data yet.');
+
+    final rate = marked == 0 ? null : present / marked * 100;
+    Widget stat(String label, int value, Color color) => Expanded(
+      child: Column(
+        children: [
+          Text(
+            '$value',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+          Text(label, style: TextStyle(fontSize: 11.5, color: Brand.muted)),
+        ],
+      ),
+    );
+
+    Widget seg(int n, Color c) => n == 0
+        ? const SizedBox.shrink()
+        : Expanded(
+            flex: n,
+            child: Container(height: 10, color: c),
+          );
+
+    final rates = [
+      for (final r in trend)
+        r['rate'] == null ? null : _n(r['rate']).toDouble(),
+    ];
+    final hasTrend = rates.any((r) => r != null);
+
+    return _Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                rate == null
+                    ? '–'
+                    : '${rate.toStringAsFixed(rate >= 99.95 || rate == 0 ? 0 : 1)}%',
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  marked == 0
+                      ? 'no class has marked attendance yet'
+                      : 'present of $marked marked',
+                  style: TextStyle(color: Brand.muted, fontSize: 12.5),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Row(
+              children: [
+                seg(present, Brand.ok),
+                seg(absent, Brand.err),
+                seg(notMarked, Brand.field),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              stat('Present', present, Brand.ok),
+              stat('Absent', absent, Brand.err),
+              stat('Not marked', notMarked, Brand.muted),
+            ],
+          ),
+          if (hasTrend) ...[
+            const SizedBox(height: 14),
+            Text(
+              'Last ${trend.length} days',
+              style: TextStyle(color: Brand.muted, fontSize: 12),
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 54,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < rates.length; i++)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Container(
+                              height: rates[i] == null
+                                  ? 2
+                                  : (rates[i]! / 100 * 36)
+                                        .clamp(2, 36)
+                                        .toDouble(),
+                              decoration: BoxDecoration(
+                                color: rates[i] == null
+                                    ? Brand.field
+                                    : Brand.primary,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _s(trend[i]['label']),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Brand.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _Empty extends StatelessWidget {
   const _Empty(this.text);
   final String text;
@@ -605,10 +759,7 @@ class _Empty extends StatelessWidget {
     child: Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(
-          text,
-          style: TextStyle(color: Brand.muted, fontSize: 13),
-        ),
+        child: Text(text, style: TextStyle(color: Brand.muted, fontSize: 13)),
       ),
     ),
   );
@@ -678,10 +829,7 @@ class _TrendBars extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             _s(rows[i]['label']),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Brand.muted,
-                            ),
+                            style: TextStyle(fontSize: 11, color: Brand.muted),
                           ),
                         ],
                       ),

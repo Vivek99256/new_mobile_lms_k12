@@ -98,6 +98,10 @@ class FeedRepository {
   /// change an admin made reaches an app that is already open.
   String version = '';
 
+  /// Screens the server wants first under the home's Quick actions for this role (`quick_keys`), in order. Empty for a
+  /// role with no preference, which keeps menu order.
+  List<String> quickKeys = const [];
+
   static bool isStudentProfile(String profileName) => profileName.trim().toLowerCase() == 'student';
 
   Future<List<FeedSection>> load(Session s) async {
@@ -108,6 +112,11 @@ class FeedRepository {
       }
       final data = res['data'];
       version = data is Map ? '${data['rights_version'] ?? ''}' : '';
+      quickKeys = [
+        if (data is Map && data['quick_keys'] is List)
+          for (final k in data['quick_keys'] as List)
+            if (k is String && k.isNotEmpty) k,
+      ];
       // Everything comes from web Roles & Access: native app screens granted under Mobile app
       // (`app_modules`) plus web menus ticked Mobile (`role_menu`). The old mobile_homescreen
       // `menu` is deliberately no longer shown.
@@ -174,8 +183,12 @@ class FeedRepository {
           renderType: 'legacy',
           webUrl: '',
         );
+        // A section of the same name (the native "Fees" and the web menus' "Fees") is one section, not two chips.
+        final inBase = base.indexWhere((s) => s.title.toLowerCase() == sectionTitle.toLowerCase());
         final i = extra.indexWhere((s) => s.title == sectionTitle);
-        if (i >= 0) {
+        if (inBase >= 0) {
+          base[inBase].items.add(item);
+        } else if (i >= 0) {
           extra[i].items.add(item);
         } else {
           extra.add(FeedSection(title: sectionTitle, colorHex: '', backgroundImage: '', menuType: 'Grid', items: [item]));

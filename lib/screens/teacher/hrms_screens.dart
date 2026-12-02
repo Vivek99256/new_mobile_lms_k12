@@ -209,7 +209,7 @@ class _PunchScreenState extends State<PunchScreen> with SingleTickerProviderStat
                       padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(28),
-                        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Brand.navy, Brand.navy2]),
+                        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Brand.navy, Brand.navy2]),
                         boxShadow: const [BoxShadow(color: Color(0x330B1437), blurRadius: 24, offset: Offset(0, 12))],
                       ),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

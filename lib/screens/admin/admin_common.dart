@@ -54,9 +54,9 @@ class AdminHttp {
       final c = client ?? http.Client();
       res = await http.Response.fromStream(await c.send(req)).timeout(const Duration(seconds: 45));
     } on TimeoutException {
-      throw ApiException('The server took too long to respond. Try again.');
-    } catch (_) {
-      throw ApiException('Check your internet connection and try again.');
+      throw ApiException(kSlowMessage);
+    } catch (e, st) {
+      throw transportError(e, st);
     }
     if (res.statusCode >= 500) throw ApiException('The server had a problem. Try again shortly.');
     dynamic decoded;

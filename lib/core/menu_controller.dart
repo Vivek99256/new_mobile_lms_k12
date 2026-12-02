@@ -35,6 +35,9 @@ class AppMenuController extends ChangeNotifier {
     }
   }
 
+  /// Screens the server wants first in Quick actions for this role, in order (empty = menu order).
+  List<String> get quickKeys => _repo.quickKeys;
+
   /// The rights fingerprint of what is on screen now.
   String get version => _repo.version;
 

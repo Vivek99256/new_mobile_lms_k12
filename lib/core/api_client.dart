@@ -8,10 +8,23 @@ import 'package:http/http.dart' as http;
 
 import 'config.dart';
 
+/// What the person sees when the phone has no internet (no network, no route to the server, DNS failure).
+const kOfflineMessage = "You're offline. Check your internet connection and try again.";
+
+/// What the person sees when the network is there but too slow: the server did not answer in time.
+const kSlowMessage = 'The connection is slow and the server did not answer in time. Try again.';
+
+/// True for the two messages above, so a screen can show an "offline" / "slow connection" view with a Retry button
+/// instead of a generic error.
+bool isConnectionMessage(String? text) => text == kOfflineMessage || text == kSlowMessage;
+
 class ApiException implements Exception {
   ApiException(this.message, {this.statusCode});
   final String message;
   final int? statusCode;
+
+  /// The request never reached the server, or the server did not answer in time.
+  bool get isConnectionProblem => isConnectionMessage(message);
 
   @override
   String toString() => message;
@@ -32,7 +45,8 @@ class ApiClient {
   ApiClient({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
-  static const _timeout = Duration(seconds: 30);
+  // A slow connection should end in a message with a Retry button, not in a loader that never stops.
+  static const _timeout = Duration(seconds: 25);
 
   Future<Map<String, dynamic>> post(
     String path, {
@@ -106,7 +120,7 @@ class ApiClient {
     try {
       res = await call().timeout(_timeout);
     } on TimeoutException {
-      throw ApiException('The server took too long to respond. Try again.');
+      throw ApiException(kSlowMessage);
     } catch (e, st) {
       throw transportError(e, st);
     }
@@ -143,10 +157,8 @@ ApiException transportError(Object error, [StackTrace? stack]) {
     return ApiException('A secure connection could not be made. Check the date and time on this device.');
   }
   if (error is SocketException) {
-    final os = (error.osError?.message ?? error.message).toLowerCase();
-    return ApiException(os.contains('lookup') || os.contains('resolve')
-        ? 'The server address could not be found. Check your internet connection.'
-        : 'Could not reach the server. Check your internet connection and try again.');
+    // No network, no route, or the address cannot be looked up: all of them mean "this phone is not online".
+    return ApiException(kOfflineMessage);
   }
   if (error is http.ClientException) {
     return ApiException('The connection was interrupted. Try again.');

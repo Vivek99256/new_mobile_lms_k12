@@ -9,6 +9,7 @@ import '../core/auth_controller.dart';
 import '../core/config.dart';
 import '../core/mobile_auth.dart';
 import 'app_version_text.dart';
+import 'biometric_help.dart';
 import 'design.dart';
 import 'login_page.dart';
 import 'theme.dart';
@@ -341,13 +342,7 @@ class _MobileLoginPageState extends State<MobileLoginPage> {
       });
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          "No fingerprint or Face ID is set up on this phone. Add one in the phone's Settings, then come back.",
-        ),
-      ),
-    );
+    showBiometricSetupHelp(context);
   }
 
   /// Offers to turn biometrics on, once, right after a successful mPIN sign-in. [force] is for a person who asked
@@ -750,7 +745,9 @@ class _MobileLoginPageState extends State<MobileLoginPage> {
           Padding(
             padding: const EdgeInsets.only(top: 14),
             child: Text(
-              'Tap the ${(_bio ?? BiometricKind.generic).label.toLowerCase()} key to sign in faster next time.',
+              _bio == null
+                  ? 'Add a fingerprint or Face ID in your phone settings to sign in faster. Tap the key for how.'
+                  : 'Tap the ${_bio!.label.toLowerCase()} key to sign in faster next time.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Brand.ink3, fontSize: 13, height: 1.35),
             ),

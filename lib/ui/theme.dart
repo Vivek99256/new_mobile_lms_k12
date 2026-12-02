@@ -17,25 +17,26 @@ class Brand {
 
   static Color _p(int light, int darkValue) => Color(dark ? darkValue : light);
 
-  static const navy = Color(0xFF0B1437); // app bar, hero, sign-in ground
-  static const navy2 = Color(0xFF16235A); // raised on navy
-  static const night = navy;
+  // The dark palette is neutral black and grey, with no blue cast: the indigo stays only on the brand colour.
+  static Color get navy => _p(0xFF0B1437, 0xFF000000); // app bar, hero, sign-in ground
+  static Color get navy2 => _p(0xFF16235A, 0xFF1A1A1A); // raised on navy
+  static Color get night => navy;
   static const primary = Color(0xFF4F46E5); // indigo: primary action
   static Color get primaryDark => _p(0xFF4338CA, 0xFFA5B4FC); // indigo text on a tint
-  static Color get tint => _p(0xFFEEF0FF, 0xFF1E2347); // selected / icon tile
-  static Color get tint1 => _p(0xFFE0E4FF, 0xFF2A3166);
+  static Color get tint => _p(0xFFEEF0FF, 0xFF1D1C2B); // selected / icon tile
+  static Color get tint1 => _p(0xFFE0E4FF, 0xFF2B2A42);
   static const glow = primary;
   static const champagne = Color(0xFFB6BEE0); // muted text on navy
 
-  static Color get surface => _p(0xFFF5F6FA, 0xFF0A0E1C); // page background
-  static Color get card => _p(0xFFFFFFFF, 0xFF151B30); // cards, sheets, fields
-  static Color get line => _p(0xFFE4E7F0, 0xFF252C45);
-  static Color get border => _p(0xFFC5CCDB, 0xFF3A4363); // input border
-  static Color get field => _p(0xFFEEF1F6, 0xFF1B2238); // neutral badge / segmented track
+  static Color get surface => _p(0xFFF5F6FA, 0xFF000000); // page background
+  static Color get card => _p(0xFFFFFFFF, 0xFF141414); // cards, sheets, fields
+  static Color get line => _p(0xFFE4E7F0, 0xFF2A2A2A);
+  static Color get border => _p(0xFFC5CCDB, 0xFF444444); // input border
+  static Color get field => _p(0xFFEEF1F6, 0xFF1E1E1E); // neutral badge / segmented track
 
-  static Color get ink => _p(0xFF0F172A, 0xFFE8ECF8);
-  static Color get ink2 => _p(0xFF475569, 0xFFB4BDD4);
-  static Color get ink3 => _p(0xFF586579, 0xFF94A0BC);
+  static Color get ink => _p(0xFF0F172A, 0xFFF0F0F0);
+  static Color get ink2 => _p(0xFF475569, 0xFFBDBDBD);
+  static Color get ink3 => _p(0xFF586579, 0xFF9A9A9A);
   static Color get text => ink;
   static Color get muted => ink3;
   static Color get light => ink3;
@@ -52,7 +53,7 @@ class Brand {
   static Color get green => ok;
   static Color get red => err;
 
-  static const barColor = navy;
+  static Color get barColor => navy;
   static const onBar = Colors.white;
 
   static const heroGradient = LinearGradient(colors: [primary, primary]);
@@ -171,7 +172,7 @@ ThemeData _buildTheme({required bool student, required bool dark}) {
         TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
       },
     ),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       centerTitle: false,
       backgroundColor: Brand.navy,
       surfaceTintColor: Colors.transparent,

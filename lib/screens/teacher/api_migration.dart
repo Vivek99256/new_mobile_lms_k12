@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
 
 import '../../core/api_client.dart';
+import '../../core/client_log.dart';
 import '../../core/legacy_api.dart';
 import '../kit/kit.dart';
 
@@ -59,7 +59,7 @@ Map<String, dynamic> normalized(Map<String, dynamic> res) {
   return {...res, 'status': good ? '1' : '0', 'message': message};
 }
 
-void logFallback(String screen, Object reason) => debugPrint('api-migration: $screen fell back to legacy: $reason');
+void logFallback(String screen, Object reason) => ClientLog.fallback(screen, reason);
 
 /// READ: try [fresh]; on ANY failure (HTTP error, refusal, unparsable) call [legacy] once.
 Future<T> readNewThenLegacy<T>(String screen, Future<T> Function() fresh, Future<T> Function() legacy) async {

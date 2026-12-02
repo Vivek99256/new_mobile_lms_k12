@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
+import '../../core/client_log.dart';
 import '../../core/legacy_api.dart';
 import '../../ui/theme.dart';
 import '../kit/kit.dart';
@@ -43,7 +44,7 @@ class Sx {
       return await fresh();
     } catch (e) {
       final reason = e is ApiException ? e.message : '$e';
-      debugPrint('api-migration: $screen fell back to legacy: $reason');
+      ClientLog.fallback(screen, reason);
       return legacy();
     }
   }

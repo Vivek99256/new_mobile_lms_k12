@@ -780,7 +780,7 @@ class _ListBlockState extends State<_ListBlock> {
               _str(_map(_p['searchAction'])['endpoint']).isNotEmpty)
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: Brand.ink,
+                backgroundColor: Brand.dark ? Brand.primary : Brand.ink,
                 minimumSize: const Size.fromHeight(44),
               ),
               onPressed: _searching ? null : _search,

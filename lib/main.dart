@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/api_client.dart';
 import 'core/auth_controller.dart';
+import 'core/client_log.dart';
 import 'core/config.dart';
 import 'core/feed.dart';
 import 'core/menu_controller.dart';
@@ -17,6 +18,7 @@ import 'ui/theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final auth = AuthController(ApiClient())..restore();
+  ClientLog.attach(auth.api, () => auth.session?.token);
   // The saved Light / Dark / System choice is read first, so the first frame already looks right.
   final themeController = ThemeController();
   await themeController.load();
